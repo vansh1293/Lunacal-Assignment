@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lunacal Assignment
 
-## Getting Started
+This repository contains a small Next.js (App Router) project implementing a polished Sales Profile UI — a responsive profile and gallery interface built with React, Tailwind and a custom carousel component.
 
-First, run the development server:
+Key features
+
+- Responsive two-column layout (left info panel, right content panel)
+- About / Experiences / Recommended tabs
+- Image gallery with a custom Carousel, keyboard and button navigation, and image upload support
+- Small UI component set in `components/ui` (button, carousel)
+
+Tech stack
+
+- Next.js 16 (App Router)
+- React 19
+- Tailwind CSS (v4) + small utility libs
+- Embla carousel (used by the carousel component)
+- TypeScript
+
+Quick start
+
+1. Install dependencies
+
+```bash
+npm install
+```
+
+2. Run the dev server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Build for production
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm run start
+```
 
-## Learn More
+Linting
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run lint
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Project layout (important files)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `app/page.tsx` — main page and the SalesProfileUI component (tabs, gallery, image upload)
+- `app/layout.tsx` — global layout for the app
+- `components/ui/carousel.tsx` — Carousel, CarouselContent, CarouselItem and API types used by the gallery
+- `components/ui/button.tsx` — shared button styles
+- `lib/utils.ts` — small helper utilities
 
-## Deploy on Vercel
+Customization notes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- The gallery in `app/page.tsx` seeds three sample images from Unsplash. You can upload additional images via the ADD IMAGE button (handled by a hidden file input). Uploaded images are read with FileReader and appended to the gallery.
+- The Carousel exposes an API via `setApi` which the page uses to call `scrollPrev()` and `scrollNext()`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Development tips
+
+- Tailwind classes are used throughout; update `tailwind.config` if you need custom colors or breakpoints.
+- If you add large images, consider resizing/optimizing them before bundling to speed up development builds.
+
+Contributing
+
+Small PRs and issues are welcome. If you add features, please include a short description and a screenshot or GIF demonstrating the change.
+
+License
+
+This project doesn't include an explicit license. Add a LICENSE file if you intend to open-source it.
+
+---
+
+If you'd like, I can also: add a better project description, a CONTRIBUTING guide, example screenshots, or CI/deploy instructions (Vercel). Tell me which and I'll update the README.
