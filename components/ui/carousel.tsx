@@ -1,11 +1,8 @@
 "use client"
 
 import * as React from "react"
-import useEmblaCarousel, {
-  type UseEmblaCarouselType,
-} from "embla-carousel-react"
+import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react"
 import { ArrowLeft, ArrowRight } from "lucide-react"
-
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 
@@ -34,11 +31,7 @@ const CarouselContext = React.createContext<CarouselContextProps | null>(null)
 
 function useCarousel() {
   const context = React.useContext(CarouselContext)
-
-  if (!context) {
-    throw new Error("useCarousel must be used within a <Carousel />")
-  }
-
+  if (!context) throw new Error("useCarousel must be used within a <Carousel />")
   return context
 }
 
@@ -58,6 +51,7 @@ function Carousel({
     },
     plugins
   )
+
   const [canScrollPrev, setCanScrollPrev] = React.useState(false)
   const [canScrollNext, setCanScrollNext] = React.useState(false)
 
@@ -67,13 +61,8 @@ function Carousel({
     setCanScrollNext(api.canScrollNext())
   }, [])
 
-  const scrollPrev = React.useCallback(() => {
-    api?.scrollPrev()
-  }, [api])
-
-  const scrollNext = React.useCallback(() => {
-    api?.scrollNext()
-  }, [api])
+  const scrollPrev = React.useCallback(() => api?.scrollPrev(), [api])
+  const scrollNext = React.useCallback(() => api?.scrollNext(), [api])
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -89,8 +78,7 @@ function Carousel({
   )
 
   React.useEffect(() => {
-    if (!api || !setApi) return
-    setApi(api)
+    if (api && setApi) setApi(api)
   }, [api, setApi])
 
   React.useEffect(() => {
@@ -98,9 +86,9 @@ function Carousel({
     onSelect(api)
     api.on("reInit", onSelect)
     api.on("select", onSelect)
-
     return () => {
-      api?.off("select", onSelect)
+      api.off("select", onSelect)
+      api.off("reInit", onSelect)
     }
   }, [api, onSelect])
 
@@ -108,10 +96,9 @@ function Carousel({
     <CarouselContext.Provider
       value={{
         carouselRef,
-        api: api,
+        api,
         opts,
-        orientation:
-          orientation || (opts?.axis === "y" ? "vertical" : "horizontal"),
+        orientation: orientation || (opts?.axis === "y" ? "vertical" : "horizontal"),
         scrollPrev,
         scrollNext,
         canScrollPrev,
@@ -120,7 +107,7 @@ function Carousel({
     >
       <div
         onKeyDownCapture={handleKeyDown}
-        className={cn("relative", className)}
+        className={cn("relative overflow-visible", className)}
         role="region"
         aria-roledescription="carousel"
         data-slot="carousel"
@@ -136,19 +123,21 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
   const { carouselRef, orientation } = useCarousel()
 
   return (
-    <div
-      ref={carouselRef}
-      className="overflow-hidden"
-      data-slot="carousel-content"
-    >
-      <div
-        className={cn(
-          "flex",
-          orientation === "horizontal" ? "-ml-4" : "-mt-4 flex-col",
-          className
-        )}
-        {...props}
-      />
+    <div className="relative z-10 overflow-visible">
+      {/* Embla's viewport — must remain overflow-hidden for correct measurements */}
+      <div ref={carouselRef} className="overflow-hidden" data-slot="carousel-content">
+        <div
+          className={cn(
+            "flex",
+            // responsive negative margin to create gutters between slides across sizes
+            orientation === "horizontal"
+              ? "-ml-4 md:-ml-6 lg:-ml-8"
+              : "-mt-4 md:-mt-6 flex-col",
+            className
+          )}
+          {...props}
+        />
+      </div>
     </div>
   )
 }
@@ -162,8 +151,12 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
       aria-roledescription="slide"
       data-slot="carousel-item"
       className={cn(
-        "min-w-0 shrink-0 grow-0 basis-full",
-        orientation === "horizontal" ? "pl-4" : "pt-4",
+        // responsive basis: full on small, 1/2 on md, 1/3 on lg. Adjust as needed.
+        "min-w-0 shrink-0 grow-0 basis-full md:basis-1/2 lg:basis-1/3 overflow-visible",
+        // padding/gutter to match negative margins on the container
+        orientation === "horizontal" ? "pl-4 md:pl-6 lg:pl-8" : "pt-4 md:pt-6",
+  // simple, smooth hover: shadow only (no scale/zoom)
+  "transition-shadow duration-200 ease-out hover:shadow-lg",
         className
       )}
       {...props}

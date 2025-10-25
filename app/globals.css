@@ -122,3 +122,70 @@
   }
 }
 
+/* Image hover: subtle scale pop-out (no 3D tilt)
+  - Use `.tilt-wrapper` on the animated container (we add it in page.tsx)
+  - `.tilt-on-hover` can be applied to plain <img> elements if needed
+*/
+img,
+.tilt-on-hover {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transition: transform 320ms cubic-bezier(.2,.9,.2,1), filter 220ms ease, box-shadow 320ms ease;
+  will-change: transform, box-shadow;
+}
+
+/* Fallback hover for images not wrapped by JS animation */
+img:hover,
+.tilt-on-hover:hover {
+  /* no zoom/scale on hover — optional subtle shadow only */
+  transform: none;
+  filter: none;
+  box-shadow: 0 8px 20px rgba(6,10,20,0.18);
+}
+
+/* Wrapper class used by the animated container */
+.tilt-wrapper {
+  position: relative;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: box-shadow 320ms cubic-bezier(.2,.9,.2,1), transform 320ms cubic-bezier(.2,.9,.2,1);
+}
+
+.tilt-wrapper::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  top: 6%;
+  width: 60%;
+  height: 28%;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.02));
+  opacity: 0;
+  transform-origin: center;
+  transition: opacity 260ms ease, transform 320ms cubic-bezier(.2,.9,.2,1);
+  mix-blend-mode: overlay;
+}
+
+.tilt-wrapper:hover::after {
+  opacity: 1;
+  /* keep highlight subtle and non-3D */
+  transform: scale(1.01) translateY(-2px);
+}
+
+.tilt-wrapper img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Prevent double transforms when the parent already animates */
+.will-change-transform img {
+  transition: none !important;
+}
+.will-change-transform img:hover {
+  transform: none !important;
+}
+
